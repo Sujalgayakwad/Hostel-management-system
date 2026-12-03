@@ -1,118 +1,68 @@
-# 🏠 Hostel Management System
+# 🏨 HostelEase — Hostel Management System
 
-A modern **Hostel Management System** designed to simplify and automate hostel administration. The system provides a centralized platform for managing students, rooms, fees, attendance, complaints, visitors, notices, and other hostel-related activities.
-
-## 📌 Project Overview
-
-The Hostel Management System helps colleges and hostel administrators efficiently manage day-to-day hostel operations. It reduces manual paperwork and provides an organized way to maintain student and hostel records.
-
-The system can be used by **administrators, wardens, and students** to access relevant hostel information and services.
+A modern **Hostel Management System** designed to simplify and automate hostel administration. It provides a centralized platform for managing students, out-passes/home-passes, daily attendance, complaints, mess menus, notices, and automated email notifications.
 
 ## ✨ Features
 
-### 👨‍🎓 Student Management
-
+### 👨‍🎓 Student Portal
 * Student registration and login
-* Student profile management
-* View personal hostel information
-* Student records management
+* Apply for Day Out-Passes and Home-Passes
+* View daily attendance records and history
+* Submit and track hostel complaints
+* View weekly mess menu and hostel notices
 
-### 🛏️ Room Management
+### 👨‍💼 Admin / Chief Warden Portal
+* Approve or reject student registrations, or directly register students (with welcome email delivery)
+* Approve or reject student out-passes and home-passes with warden notes
+* Mark and manage daily student attendance
+* Track and resolve hostel complaints
+* Update weekly mess menu and publish/delete notices
+* Configure SMTP settings for live email notifications (with built-in HTML email preview fallback)
 
-* Room allocation
-* Room availability tracking
-* Room details
-* Bed allocation
-* Room occupancy management
-
-
-
-### 📋 Attendance Management
-
-* Student attendance
-* Daily attendance records
-* Attendance history
-* Attendance status tracking
-
-### 📝 Complaint Management
-
-* Submit hostel complaints
-* Track complaint status
-* Complaint resolution management
-* Admin/warden response
-
-
-
-### 📢 Notice Management
-
-* Hostel announcements
-* Important notices
-* Events and updates
-* Admin-controlled notifications
-
-### 📊 Dashboard
-
-* Total students
-* Available rooms
-* Occupied rooms
-* Pending fees
-* Complaints
-* Attendance overview
+### 🛡️ Security Portal
+* Verify approved student out-passes and home-passes at the gate
 
 ## 🛠️ Technologies Used
 
-* **Frontend:** HTML, CSS, JavaScript / React.js
-* **Backend:** Node.js, Express.js
-* **Database:** MongoDB / MySQL
-* **Authentication:** Login & role-based authentication
-* **Version Control:** Git & GitHub
-
-> Update the technology list according to the technologies actually used in your project.
-
-## 👤 User Roles
-
-### 🔐 Admin
-
-* Manage students
-* Manage complaints
-* Publish notices
-* View hostel statistics
-
-### 🧑‍💼 Warden
-
-* Monitor students
-* Manage attendance
-* Handle complaints
-* View room information
-
-### 👨‍🎓 Student
-
-* View profile
-* View room detail
-* Submit complaints
-* View notices
-* Check attendance
+* **Frontend:** HTML5, CSS3, Vanilla JavaScript, Vite (`http://localhost:3000`)
+* **Backend:** Python, FastAPI, Uvicorn, Pydantic (`http://127.0.0.1:8000`)
+* **Database:** SQLite (`backend/hostel.db`) with automatic `localStorage` fallback in offline mode
+* **Email:** Python `smtplib` (configurable via `backend/.env` or the in-app Settings UI)
 
 ## 📂 Project Structure
 
 ```text
-Hostel-Management-System/
-│
-├── frontend/
-│   ├── components/
-│   ├── pages/
-│   ├── assets/
-│   └── ...
+Hostel-management-system/
 │
 ├── backend/
-│   ├── routes/
-│   ├── controllers/
-│   ├── models/
-│   └── server.js
+│   ├── main.py             # FastAPI application & REST API endpoints
+│   ├── database.py         # SQLite schema initialization & initial seed data
+│   ├── mailer.py           # Welcome email HTML generator & SMTP/preview sender
+│   ├── requirements.txt    # Python dependencies (fastapi, uvicorn, pydantic)
+│   ├── run.bat             # Windows script to start the FastAPI server
+│   ├── .env.example        # Sample SMTP environment configuration
+│   └── hostel.db           # SQLite database (auto-created on startup)
 │
-├── README.md
+├── css/
+│   ├── main.css
+│   ├── components.css
+│   └── dashboard.css
+│
+├── js/
+│   ├── api.js              # Backend API client & health check
+│   ├── storage.js          # SQLite sync + localStorage fallback
+│   ├── auth.js             # Authentication & session handling
+│   ├── app.js              # App bootstrap & routing
+│   ├── admin.js            # Warden/Admin portal views & actions
+│   ├── student.js          # Student portal views & actions
+│   ├── security.js         # Security guard portal views
+│   └── settings.js         # SMTP & profile settings UI
+│
+├── index.html
 ├── package.json
-└── .gitignore
+├── vite.config.js
+├── start-tunnel.bat
+└── README.md
 ```
 
 ## 🚀 Installation & Setup
@@ -121,139 +71,87 @@ Hostel-Management-System/
 
 ```bash
 git clone https://github.com/Sujagayakwad/Hostel-management-system.git
-```
-
-### 2. Navigate to the Project
-
-```bash
 cd Hostel-management-system
 ```
 
-### 3. Install Dependencies
+### 2. Backend Setup (FastAPI + SQLite)
 
+1. Install Python dependencies:
+   ```bash
+   cd backend
+   pip install -r requirements.txt
+   ```
+
+2. *(Optional)* Configure SMTP email credentials by copying `backend/.env.example` to `backend/.env`:
+   ```env
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=your_email@gmail.com
+   SMTP_PASSWORD=your_app_password
+   SMTP_FROM=HostelEase <no-reply@hostel.com>
+   ```
+   > When `SMTP_USER` is left empty or as the default placeholder, HostelEase automatically returns the rendered HTML email for preview in the UI.
+
+3. Start the backend server:
+   * **Windows:** Double-click `backend/run.bat` or run `.\backend\run.bat`
+   * **CLI:**
+     ```bash
+     cd backend
+     python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+     ```
+   The API will be available at `http://127.0.0.1:8000` and interactive Swagger docs at `http://127.0.0.1:8000/docs`.
+
+### 3. Frontend Setup (Vite)
+
+From the project root:
 ```bash
 npm install
-```
-
-If frontend and backend have separate folders:
-
-```bash
-cd frontend
-npm install
-
-cd ../backend
-npm install
-```
-
-### 4. Configure Environment Variables
-
-Create a `.env` file and add your required configuration:
-
-```env
-PORT=5000
-DATABASE_URL=your_database_url
-JWT_SECRET=your_secret_key
-```
-
-Do **not** upload passwords, API keys, database credentials, or other secrets to GitHub.
-
-### 5. Start the Application
-
-```bash
-npm start
-```
-
-For development:
-
-```bash
 npm run dev
 ```
+The frontend will be available at `http://localhost:3000`.
 
-## 📸 Screenshots
+## 🔐 Default Seeded Accounts
 
-Add screenshots of your project here:
+On first startup, `backend/database.py` automatically seeds `backend/hostel.db` with sample accounts:
 
-```markdown
-![Dashboard](screenshots/dashboard.png)
-![Student Management](screenshots/students.png)
-![Room Management](screenshots/rooms.png)
-![Login Page](screenshots/login.png)
-```
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Chief Warden (Admin)** | `admin@hostel.com` | `admin123` |
+| **Security Guard** | `security@hostel.com` | `security123` |
+| **Student** | `rahul@hostel.com` | `student123` |
+| **Student** | `priya@hostel.com` | `student123` |
 
-## 🎯 Objectives
+## 🔌 Backend API Endpoints
 
-* Reduce manual hostel management work
-* Centralize student and hostel information
-* Simplify room allocation
-* Improve fee and attendance tracking
-* Provide efficient complaint management
-* Improve communication between students and hostel administration
-* Provide a user-friendly digital hostel management platform
-
-## 🔮 Future Enhancements
-
-* 📱 Mobile application
-* 💳 Online hostel fee payment
-* 📧 Email notifications
-* 📲 SMS notifications
-* 🔔 Real-time notifications
-* 📊 Advanced analytics and reports
-* 🪪 Digital student ID
-* 🔐 Two-factor authentication
-* 🤖 AI-based hostel assistance
-* 📍 GPS-based visitor management
+| Area | Endpoints |
+| :--- | :--- |
+| **Health & SMTP** | `GET /api/health`, `GET /api/smtp-config`, `POST /api/smtp-config`, `POST /api/smtp-config/test` |
+| **Auth** | `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/students/register` |
+| **Users** | `GET /api/users`, `GET /api/users/{user_id}`, `PUT /api/users/{user_id}`, `DELETE /api/users/{user_id}` |
+| **Passes** | `GET /api/passes`, `POST /api/passes`, `PUT /api/passes/{pass_id}` |
+| **Complaints** | `GET /api/complaints`, `POST /api/complaints`, `PUT /api/complaints/{comp_id}` |
+| **Attendance** | `GET /api/attendance`, `POST /api/attendance` |
+| **Mess Menu** | `GET /api/mess-menu`, `PUT /api/mess-menu/{day}` |
+| **Notices** | `GET /api/notices`, `POST /api/notices`, `DELETE /api/notices/{notice_id}` |
 
 ## 🤝 Contributing
 
 Contributions are welcome!
 
 1. Fork the repository
-2. Create a new branch
+2. Create a new branch (`git checkout -b feature/new-feature`)
+3. Commit your changes (`git commit -m "Add new feature"`)
+4. Push the branch (`git push origin feature/new-feature`)
+5. Open a Pull Request
 
-```bash
-git checkout -b feature/new-feature
-```
-
-3. Commit your changes
-
-```bash
-git commit -m "Add new feature"
-```
-
-4. Push the branch
-
-```bash
-git push origin feature/new-feature
-```
-
-
+---
 
 This project is developed for **educational and academic purposes**.
 
 ## 👨‍💻 Author
 
 **Sujal Gayakwad**
-# 🏨 HostelEase — Hostel Management System
-## 📸 Screenshots
 
-### 🎓 Student Portal
-
-<p align="center">
-  <img src="screenshots/Screenshot%20(7).png" width="48%">
-  <img src="screenshots/Screenshot%20(8).png" width="48%">
-</p>
-
-### 👨‍💼 Warden Portal
-
-<p align="center">
-  <img src="screenshots/Screenshot%20(14).png" width="48%">
-  <img src="screenshots/Screenshot%20(15).png" width="48%">
-</p>
-
-### 📂 View All Screenshots
-
-[👉 View All Screenshots](./screenshots/)
-👉 [View all screenshots](screenshots/)
 ---
 
 ⭐ If you find this project useful, consider giving it a **star** on GitHub!
